@@ -29,6 +29,10 @@
 #include "chibios_config.h"
 #endif
 
+#ifdef POINTING_DEVICE_DRIVER_ps2
+#include "drivers/ps2/ps2_mouse.h"
+#endif
+
 #define _CONSTRAIN(amt, low, high) ((amt) < (low) ? (low) : ((amt) > (high) ? (high) : (amt)))
 #define CONSTRAIN_XY(val)      (mouse_xy_report_t) _CONSTRAIN(val, MOUSE_REPORT_XY_MIN, MOUSE_REPORT_XY_MAX)
 #define CONSTRAIN_HV(val)      (mouse_hv_report_t) _CONSTRAIN(val, MOUSE_REPORT_HV_MIN, MOUSE_REPORT_HV_MAX)
@@ -1092,6 +1096,11 @@ static void hk_detect_pointing_invoke(void) {
 #endif
 
 void housekeeping_task_user(void) {
+#ifdef POINTING_DEVICE_DRIVER_ps2
+    // Runs on both halves on every loop, so that responses are picked up as soon as they arrive.
+    ps2_mouse_poll();
+#endif
+
 #if defined(SPLIT_POINTING_ENABLE) && defined(POINTING_DEVICE_COMBINED)
     // Both QMK bases re-probe a local sensor that failed init for a short
     // window after boot (pointing_device_retry_init). A sensor that only
