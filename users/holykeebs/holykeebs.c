@@ -270,6 +270,14 @@ static hk_state_t init_state(void) {
         state.peripheral.pointer_kind = temp;
     }
 
+#ifndef HK_SPLIT_DETECT_POINTING
+    // With a single pointing device, always treat it as main, even when it's on the other half.
+    if (state.main.pointer_kind == POINTER_KIND_NONE) {
+        state.main.pointer_kind = state.peripheral.pointer_kind;
+        state.peripheral.pointer_kind = POINTER_KIND_NONE;
+    }
+#endif
+
     switch (state.main.pointer_kind) {
         case POINTER_KIND_TRACKPOINT:
             hk_configure_trackpoint_common(&state.main);
